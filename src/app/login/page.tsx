@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { signInWithIdentifier, registerTenant, sendPasswordResetEmail } from '@/app/actions/auth'
 import { GoogleButton } from '@/components/google-button'
+import { InstallAppButton } from '@/components/install-app-button'
 import { Building2, ArrowLeft, Eye, EyeOff, Mail } from 'lucide-react'
 
 type Mode = 'signin' | 'register' | 'forgot'
@@ -292,6 +293,8 @@ export default function LoginPage() {
             </div>
           )}
         </div>
+
+        <InstallAppButton />
       </div>
     </div>
   )
