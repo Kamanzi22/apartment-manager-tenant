@@ -53,42 +53,9 @@ export async function signInWithIdentifier(identifier: string, password: string)
   }
 }
 
-export async function registerTenant(formData: FormData): Promise<{ error?: string; email?: string }> {
-  const email    = ((formData.get('email')     as string) ?? '').trim()
-  const password = formData.get('password')   as string
-  const fullName = ((formData.get('full_name') as string) ?? '').trim()
-  const phone    = ((formData.get('phone')    as string) || '').trim() || null
-
-  if (!email || !password || !fullName) return { error: 'Name, email and password are required.' }
-  if (password.length < 8) return { error: 'Password must be at least 8 characters.' }
-
-  const admin = await createAdminClient()
-
-  const { data: newUser, error: createError } = await admin.auth.admin.createUser({
-    email,
-    password,
-    email_confirm: true,
-  })
-
-  if (createError || !newUser.user) {
-    return { error: createError?.message ?? 'Failed to create account.' }
-  }
-
-  const { error: profileError } = await admin.from('profiles').insert({
-    id: newUser.user.id,
-    role: 'tenant',
-    full_name: fullName,
-    phone: phone ?? null,
-    unit_id: null,
-  })
-
-  if (profileError) {
-    await admin.auth.admin.deleteUser(newUser.user.id)
-    return { error: profileError.message }
-  }
-
-  return { email }
-}
+// No self sign-up: tenant accounts are created only by the landlord (Add Tenant), so there is no
+// registerTenant action. A server action stays callable from outside the app even without a
+// button, so it was removed, not just hidden.
 
 export async function sendPasswordResetEmail(email: string): Promise<{ error?: string }> {
   if (!process.env.BREVO_API_KEY || !process.env.EMAIL_FROM) {
