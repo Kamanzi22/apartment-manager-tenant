@@ -35,7 +35,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="app-bg min-h-full font-sans">
         {children}
-        <Toaster position="top-right" />
+        <Toaster
+          position="top-right"
+          offset={{ top: 'calc(24px + env(safe-area-inset-top))' }}
+          mobileOffset={{ top: 'calc(16px + env(safe-area-inset-top))' }}
+        />
         <SWRegister />
       </body>
     </html>
