@@ -6,8 +6,9 @@ import { Upload, CheckCircle2, Clock, XCircle, ExternalLink } from 'lucide-react
 import { toast } from 'sonner'
 import { format } from 'date-fns'
 import { PaymentCardShell, fieldLabelCls, uploadBoxCls, statusBoxCls } from '@/components/tenant-ui'
-import { formatRWF } from '@/lib/currency'
+import { formatRWF, parseAmountInput } from '@/lib/currency'
 import { fileUrl } from '@/lib/storage-url'
+import { MoneyInput } from '@/components/money-input'
 
 export interface MonthPayment {
   id: string
@@ -49,7 +50,7 @@ export function RentCard({ leaseId, periodMonth, periodLabel, dueDate, expected,
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     if (!file) { toast.error('Please attach your payment receipt'); return }
-    const value = Number(amount)
+    const value = parseAmountInput(amount)
     if (!(value > 0)) { toast.error('Enter the amount you paid'); return }
     if (maxAmount !== undefined && value > maxAmount) { toast.error(`You can pay at most ${formatRWF(maxAmount)} for this month`); return }
     const fd = new FormData()
@@ -110,13 +111,8 @@ export function RentCard({ leaseId, periodMonth, periodLabel, dueDate, expected,
           )}
           <div className="space-y-1">
             <label htmlFor="rent-amount" className={fieldLabelCls}>Amount paid (RWF)</label>
-            <input
+            <MoneyInput
               id="rent-amount"
-              type="number"
-              min="1"
-              step="1"
-              max={maxAmount}
-              inputMode="numeric"
               value={amount}
               onChange={e => setAmount(e.target.value)}
               className="glass-input text-sm"
