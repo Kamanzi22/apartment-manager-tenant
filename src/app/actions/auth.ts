@@ -4,6 +4,7 @@ import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import { emailLayout, sendEmail } from '@/lib/email'
 import { publicOriginFromHeaders } from '@/lib/public-origin'
+import { hasActiveLease, TENANCY_ENDED_MESSAGE } from '@/lib/tenancy'
 
 export async function signOut() {
   if (process.env.NEXT_PUBLIC_DEMO_MODE === 'true') {
@@ -45,8 +46,20 @@ export async function signInWithIdentifier(identifier: string, password: string)
     const email = id.includes('@') ? id : await tenantEmailForPhone(id)
     if (!email) return { error: GENERIC_ERROR }
     const supabase = await createClient()
-    const { error } = await supabase.auth.signInWithPassword({ email, password })
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password })
     if (error) return { error: error.status && error.status >= 500 ? NETWORK_ERROR : GENERIC_ERROR }
+
+    // Only current tenants may sign in. (A landlord account is turned away by the tenant layout.)
+    const admin = await createAdminClient()
+    const { data: profile } = await admin.from('profiles').select('role').eq('id', data.user.id).maybeSingle()
+    if (profile?.role === 'tenant' && !(await hasActiveLease(admin, data.user.id))) {
+      await supabase.auth.signOut()
+      return { error: TENANCY_ENDED_MESSAGE }
+    }
+    // They signed in with a password, so they have one: don't send them to "create a password".
+    if (data.user.user_metadata?.password_set !== true) {
+      await supabase.auth.updateUser({ data: { password_set: true } })
+    }
     return {}
   } catch {
     return { error: NETWORK_ERROR }

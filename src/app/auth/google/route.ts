@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { createAdminClient, createClient } from '@/lib/supabase/server'
 import { publicOrigin } from '@/lib/public-origin'
+import { hasActiveLease } from '@/lib/tenancy'
 
 // After Google sign-in. Only existing tenants get in: a Google account the landlord has not added
 // as a tenant, or a landlord account (this is the tenant app), is signed out again.
@@ -24,6 +25,18 @@ export async function GET(request: NextRequest) {
   if (!profile) {
     await supabase.auth.signOut()
     return NextResponse.redirect(`${origin}/login?error=no_account`)
+  }
+
+  // Only current tenants: a former tenant is signed out again.
+  if (!(await hasActiveLease(admin, user.id))) {
+    await supabase.auth.signOut()
+    return NextResponse.redirect(`${origin}/login?error=tenancy_ended`)
+  }
+
+  // First time with Google (the landlord created this login with a random password): ask the
+  // tenant to choose a password so they can also sign in with their email or phone.
+  if (user.user_metadata?.password_set !== true) {
+    return NextResponse.redirect(`${origin}/set-password`)
   }
 
   return NextResponse.redirect(`${origin}/`)
