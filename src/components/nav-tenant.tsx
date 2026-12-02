@@ -3,10 +3,11 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { signOut } from '@/app/actions/auth'
-import { CreditCard, Wrench, MessageSquare, LogOut, Bell } from 'lucide-react'
+import { CreditCard, Wrench, MessageSquare, LogOut, Bell, FileText } from 'lucide-react'
 
 const navItems = [
   { href: '/', label: 'Rent', icon: CreditCard, exact: true },
+  { href: '/lease', label: 'Lease', icon: FileText },
   { href: '/maintenance', label: 'Maintenance', icon: Wrench },
   { href: '/messages', label: 'Messages', icon: MessageSquare },
   { href: '/notifications', label: 'Alerts', icon: Bell },

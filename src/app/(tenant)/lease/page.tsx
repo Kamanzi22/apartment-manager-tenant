@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { format, differenceInDays, parseISO } from 'date-fns'
@@ -108,6 +109,11 @@ export default async function LeasePage() {
           ))}
         </div>
       </div>
+      {isActive && (
+        <Link href="/move-out" className="glass block px-5 py-4 text-sm font-medium text-[var(--ink)] hover:bg-white/60">
+          Planning to move out? Give your move-out notice →
+        </Link>
+      )}
     </div>
   )
 }
