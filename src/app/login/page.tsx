@@ -30,6 +30,7 @@ export default function LoginPage() {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- window.location is only readable after hydration; this shows the error from the sign-in link once
     if (linkError === 'not_tenant') { setError('This account is not a tenant account. Use the manager app to sign in.'); return }
     if (linkError === 'no_account') { setError('There is no tenant account for this Google email yet. Ask your landlord to add you with this email, then sign in again.'); return }
+    if (linkError === 'tenancy_ended') { setError('Your tenancy has ended, so this account can no longer sign in. If you are moving back in, ask your landlord to add you again.'); return }
     if (linkError === 'google_failed') { setError('Google sign-in did not finish. Please try again.'); return }
     if (linkError) { setError('This reset link is invalid or has expired. Please request a new one.'); return }
     if (!code) return
@@ -153,6 +154,7 @@ export default function LoginPage() {
                 <span className="h-px flex-1 bg-white/80" />or<span className="h-px flex-1 bg-white/80" />
               </div>
               <GoogleButton next="/auth/google" onError={setError} />
+              <p className="text-xs text-center text-slate-500 mt-2">First time? Tap Continue with Google and pick the Gmail your landlord registered. You&apos;ll then create a password for next time.</p>
             </>
           )}
 
